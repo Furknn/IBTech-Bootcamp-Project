@@ -23,20 +23,17 @@
 					<tr>
 						<th>User ID</th>
 						<th>User Username</th>
-						<th>User Password</th>
 						<th></th>
 					</tr>
 					<%
 					for (User user : users) {
 						String userId = String.valueOf(user.getId());
 						String username = user.getUsername();
-						String password = user.getPassword();
 						String userUrl = "/admin/UserDetail.jsp?userid=" + userId;
 					%>
 					<tr>
 						<td><%=userId%></td>
 						<td><%=username%></td>
-						<td><%=password%></td>
 						<td><a href="<%=userUrl%>"><input type="button"	value="detail"></a></td>
 					</tr>
 					<%

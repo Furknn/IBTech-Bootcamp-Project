@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.bootcamp.entity.User;
+import com.bootcamp.utils.PasswordHasher;
 
 public class UserManager extends BaseManager<User> {
     private static UserManager instance = null;
@@ -24,7 +25,7 @@ public class UserManager extends BaseManager<User> {
                     "INSERT INTO \"user\" (username,password) VALUES (?,?)",
                     returnId);
             statement.setString(1, t.getUsername());
-            statement.setString(2, t.getPassword());
+            statement.setString(2, PasswordHasher.hash(t.getPassword()));
             int affected = statement.executeUpdate();
             if (affected > 0) {
                 ResultSet rs = statement.getGeneratedKeys();
@@ -48,7 +49,9 @@ public class UserManager extends BaseManager<User> {
             PreparedStatement statement = getConnection()
                     .prepareStatement("UPDATE \"user\" SET username=?,password=? WHERE id=?");
             statement.setString(1, t.getUsername());
-            statement.setString(2, t.getPassword());
+            // A user loaded from the database already carries the hash
+            String password = t.getPassword();
+            statement.setString(2, PasswordHasher.isHashed(password) ? password : PasswordHasher.hash(password));
             statement.setLong(3, t.getId());
             int affected = statement.executeUpdate();
             if (affected <= 0) {
@@ -123,13 +126,22 @@ public class UserManager extends BaseManager<User> {
 
     public boolean check(User loggedUser) {
         try {
-            PreparedStatement statement = getConnection().prepareStatement("SELECT * FROM \"user\" WHERE username=? AND password=?");
+            PreparedStatement statement = getConnection().prepareStatement("SELECT * FROM \"user\" WHERE username=?");
             statement.setString(1, loggedUser.getUsername());
-            statement.setString(2, loggedUser.getPassword());
             ResultSet result = statement.executeQuery();
-            boolean isLogged = result.isBeforeFirst();
+            User matched = null;
+            while (matched == null && result.next()) {
+                User user = new User(result.getLong("id"), result.getString("username"), result.getString("password"));
+                if (PasswordHasher.verify(loggedUser.getPassword(), user.getPassword())) {
+                    matched = user;
+                }
+            }
             disconnect();
-            return isLogged;
+            if (matched != null && !PasswordHasher.isHashed(matched.getPassword())) {
+                // Replace the old plain text value on the first successful login
+                update(matched);
+            }
+            return matched != null;
         } catch (Exception e) {
             e.printStackTrace();
             return false;

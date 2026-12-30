@@ -10,6 +10,13 @@
 
 /admin/AdminPage.jsp
 
+Admin pages require a Tomcat user with the `bootcamp-admin` role. Add one to `conf/tomcat-users.xml`:
+
+```xml
+<role rolename="bootcamp-admin"/>
+<user username="..." password="..." roles="bootcamp-admin"/>
+```
+
 ## JDBC Connection
 
 JDBC connection can be configured from manager project at com.bootcamp.manager.BaseManager.java

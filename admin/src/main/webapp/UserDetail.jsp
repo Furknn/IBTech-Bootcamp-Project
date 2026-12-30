@@ -24,9 +24,6 @@
 	<p>
 		Username =
 		<%=user.getUsername()%></p>
-	<p>
-		Password =
-		<%=user.getPassword()%></p>
 
 </body>
 </html>
